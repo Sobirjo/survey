@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaking va Listening Muhitini Baholash — So'rovnoma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Public+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --board:#1B2E28; --board-2:#223D35; --chalk:#F2EFE3; --chalk-dim:#C9CFC6; --yellow:#E8C468; --blue:#7FB2C9; --pink:#D98A8A; --line: rgba(242,239,227,0.16); --radius: 14px; }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--board); color:var(--chalk); font-family:'Public Sans', sans-serif; min-height:100vh; padding:0 0 60px; }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px;}
+  header.top{ padding:44px 20px 20px; text-align:center; }
+  .chalk-title{ font-family:'Caveat', cursive; font-weight:700; font-size:clamp(2.2rem, 6vw, 3.4rem); color:var(--yellow); line-height:1; }
+  .subtitle{ color:var(--chalk-dim); font-size:0.95rem; max-width:520px; margin:10px auto 0; }
+  .card{ background:var(--board-2); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-bottom:16px; }
+  .q-text{ font-size:1.02rem; font-weight:600; margin-bottom:16px; }
+  .options{display:flex; flex-direction:column; gap:8px;}
+  .opt{ display:flex; align-items:flex-start; gap:12px; padding:11px 14px; border:1px solid var(--line); border-radius:10px; cursor:pointer; background:rgba(0,0,0,0.08); }
+  .opt.selected{ border-color:var(--yellow); background:rgba(232,196,104,0.08); }
+  .btn{ background:var(--yellow); color:#1B2E28; border:none; padding:14px 34px; border-radius:999px; font-weight:700; cursor:pointer; }
+  .btn:disabled{ opacity:0.5; }
+  .hidden{display:none !important;}
+  .error-msg{color:var(--pink); font-size:0.82rem; margin-top:4px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="chalk-title">Speaking &amp; Listening Muhiti</div>
+  <p class="subtitle">Anonim so'rovnoma.</p>
+</header>
+
+<div class="wrap" id="surveyView"></div>
+<div class="wrap hidden" id="thanksView" style="text-align:center; padding-top:50px;">
+  <div class="chalk-title">Rahmat!</div>
+  <p>Javoblaringiz muvaffaqiyatli yuborildi.</p>
+</div>
+
+<script>
+// ВАШ СКРИПТ ПОДКЛЮЧЕН
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyL6xna3cX_60XxAaZSfYHqeUf1awyhpCdTAZ81YZyogQz5p9Ma9vkkmSATeDSKeqLh0w/exec";
+const QUESTIONS = [
+  {id:'q1', text:"1. Dars davomida gapirish uchun yetarlicha vaqt ajratiladimi?", options:[{k:'A', t:"Ha"},{k:'B', t:"Yo'q"}]},
+  {id:'q2', text:"2. Xato qilishdan qo'rqasizmi?", options:[{k:'A', t:"Ha"},{k:'B', t:"Yo'q"}]}
+];
+const answers = {};
+
+function renderSurvey(){
+  const wrap = document.getElementById('surveyView');
+  QUESTIONS.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="q-text">${q.text}</div>`;
+    q.options.forEach(o => {
+      const opt = document.createElement('div');
+      opt.className = 'opt';
+      opt.innerHTML = `<span>${o.k}) ${o.t}</span>`;
+      opt.onclick = () => {
+        card.querySelectorAll('.opt').forEach(el => el.classList.remove('selected'));
+        opt.classList.add('selected');
+        answers[q.id] = o.t;
+      };
+      card.appendChild(opt);
+    });
+    wrap.appendChild(card);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Javoblarni yuborish';
+  btn.onclick = submitSurvey;
+  wrap.appendChild(btn);
+}
+
+async function submitSurvey(){
+  const btn = document.querySelector('.btn');
+  btn.disabled = true;
+  btn.textContent = 'Yuborilmoqda...';
+  
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: answers })
+    });
+    document.getElementById('surveyView').classList.add('hidden');
+    document.getElementById('thanksView').classList.remove('hidden');
+  } catch(e) {
+    alert('Xatolik yuz berdi!');
+    btn.disabled = false;
+  }
+}
+
+renderSurvey();
+</script>
+</body>
+</html>
